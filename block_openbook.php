@@ -126,21 +126,27 @@ class block_openbook extends block_base {
             // First check if openbook belongs to the current course (we don't need to make any DB queries to find it).
             $modinfo = get_fast_modinfo($this->page->course);
             if (isset($modinfo->instances['openbook'][$this->config->openbook])) {
-                $this->openbookcm = $modinfo->instances['openbook'][$this->config->openbook];
-                if ($this->openbookcm->uservisible) {
-                    // The openbook is in the same course and is already visible to the current user.
-                    return $this->openbookcm;
+                $candidate = $modinfo->instances['openbook'][$this->config->openbook];
+                // A module that is pending (asynchronous) deletion still appears in modinfo until cron removes it.
+                // Treat it as if the activity no longer exists so the block is reported as unconnected.
+                if (empty($candidate->deletioninprogress)) {
+                    $this->openbookcm = $candidate;
+                    if ($this->openbookcm->uservisible) {
+                        // The openbook is in the same course and is already visible to the current user.
+                        return $this->openbookcm;
+                    }
                 }
             }
         }
 
-        // Find course module id for the given openbook.
+        // Find course module id for the given openbook. Ignore modules pending (asynchronous) deletion: the
+        // course_modules and openbook rows still exist until cron runs, but the activity is on its way out.
         $cm = $DB->get_record_sql(
             "SELECT cm.id, cm.visible AS uservisible
               FROM {course_modules} cm
                    JOIN {modules} md ON md.id = cm.module
                    JOIN {openbook} o ON o.id = cm.instance
-             WHERE o.id = :instance AND md.name = :modulename",
+             WHERE o.id = :instance AND md.name = :modulename AND cm.deletioninprogress = 0",
             ['instance' => $this->config->openbook, 'modulename' => 'openbook']
         );
 
@@ -202,6 +208,19 @@ class block_openbook extends block_base {
 
             $this->content = new stdClass();
             $this->content->text = $renderer->render($renderable);
+        } else if (empty($this->config->openbook) || $openbookcm === null) {
+            // The block is not connected to any Openbook resource folder. Warn users who can manage the block.
+            if (has_capability('block/openbook:addinstance', $this->context->get_course_context())) {
+                $this->content->text = '<div class="box py-3 mt-4 generalbox alert alert-warning">' .
+                    get_string('unconnectedblock', 'block_openbook') . '</div>';
+            }
+        } else {
+            // The block is connected to an Openbook resource folder that is hidden or otherwise restricted.
+            // Warn users who can manage the block.
+            if (has_capability('block/openbook:addinstance', $this->context->get_course_context())) {
+                $this->content->text = '<div class="box py-3 mt-4 generalbox alert alert-warning">' .
+                    get_string('connectedopenbookhidden', 'block_openbook') . '</div>';
+            }
         }
         $this->content->footer = '';
 
@@ -219,7 +238,9 @@ class block_openbook extends block_base {
 
         $config = clone($data);
 
-        $config->openbook = $data->openbook;
+        // Function instance_config_commit() unsets openbook before committing, so it may be absent here;
+        // default to 0.
+        $config->openbook = $data->openbook ?? 0;
 
         // Store the name of the referenced Openbook resource folder activity alongside its instance id.
         // This lets the block be reconnected by name when the course is imported or restored into a

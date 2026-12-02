@@ -4,6 +4,10 @@ moodle-block_openbook
 Changes
 -------
 
+### v5.3-r6
+
+* 2026-12-02 - Feature: Show warnings for unconnected Openbook resource folder files blocks.
+
 ### v5.3-r5
 
 * 2026-12-02 - Feature: reconnect the block to an openbook activity of the same name in the target course when the referenced activity is not part of a restore/import.
