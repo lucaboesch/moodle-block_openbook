@@ -213,15 +213,15 @@ class main implements renderable, templatable {
             $sharedfiles = [];
 
             if ($obtainteacherapproval) {
-                $andteacherapproval = " AND of.teacherapproval = 1";
+                $andteacherapproval = " AND obf.teacherapproval = 1";
             }
             if ($obtainstudentapproval) {
-                $andstudentapproval = " AND of.studentapproval = 1";
+                $andstudentapproval = " AND obf.studentapproval = 1";
             }
 
             $sql = "SELECT f.id, f.contextid, f.component, f.filearea, f.itemid, f.filepath, f.filename, f.mimetype
               FROM {files} f
-              JOIN {openbook_file} of ON of.fileid = f.id
+              JOIN {openbook_file} obf ON obf.fileid = f.id
               JOIN {context} c ON c.id = f.contextid AND c.contextlevel = :contextlevel
               JOIN {course_modules} cm ON cm.id = c.instanceid
              WHERE f.component = 'mod_openbook'
@@ -295,12 +295,12 @@ class main implements renderable, templatable {
         $ownfiles = [];
 
         if ($obtainteacherapproval) {
-            $andteacherapproval = " AND of.teacherapproval = 1";
+            $andteacherapproval = " AND obf.teacherapproval = 1";
         }
 
         $sql = "SELECT f.id, f.contextid, f.component, f.filearea, f.itemid, f.filepath, f.filename, f.mimetype
           FROM {files} f
-          JOIN {openbook_file} of ON of.fileid = f.id
+          JOIN {openbook_file} obf ON obf.fileid = f.id
           JOIN {context} c ON c.id = f.contextid AND c.contextlevel = :contextlevel
           JOIN {course_modules} cm ON cm.id = c.instanceid
          WHERE f.component = 'mod_openbook'
