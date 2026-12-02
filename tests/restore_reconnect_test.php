@@ -131,6 +131,8 @@ final class restore_reconnect_test extends \advanced_testcase {
 
     /**
      * When the linked Openbook activity is part of the backup, the block is remapped to the restored instance.
+     *
+     * @covers ::backup_and_restore
      */
     public function test_restore_remaps_block_to_restored_activity_by_id(): void {
         global $DB;
@@ -159,6 +161,8 @@ final class restore_reconnect_test extends \advanced_testcase {
     /**
      * When the activity is not part of the backup but a single same-named activity exists in the target course,
      * the block is reconnected to it by name.
+     *
+     * @covers ::backup_and_restore
      */
     public function test_restore_reconnects_block_by_name(): void {
         global $DB;
@@ -188,6 +192,8 @@ final class restore_reconnect_test extends \advanced_testcase {
 
     /**
      * When no same-named activity exists in the target course, the block is left unlinked.
+     *
+     * @covers ::backup_and_restore
      */
     public function test_restore_leaves_block_unlinked_when_no_match(): void {
         global $DB;
@@ -213,6 +219,8 @@ final class restore_reconnect_test extends \advanced_testcase {
 
     /**
      * When more than one same-named activity exists in the target course, the block is left unlinked.
+     *
+     * @covers ::backup_and_restore
      */
     public function test_restore_leaves_block_unlinked_when_ambiguous(): void {
         global $DB;
