@@ -21,8 +21,8 @@ Motivation for this plugin
 The block_openbook plugin provides students with quick access to files needed, and provided by
 an Opensource resource folder (teacher files, own files or shared files) during a quiz
 without requiring them to navigate to the Openbook resource folder beforehand. This reduces
-unnecessary clicks and reduces complexity. Additionally, the block includes a direct link to
-the Openbook resource folder for those who prefer accessing the full folder.
+unnecessary clicks and reduces complexity. Additionally, the block includes an (optional)
+direct link to the Openbook resource folder for those who prefer accessing the full folder.
 
 Installation
 ------------
@@ -42,7 +42,7 @@ For more details, refer to "Block placement" section below.
 
 By default, the block links the name of the selected Openbook resource folder to the activity.
 Set "Link in introduction" in the block configuration to "Show no link" to show the name as
-plain text instead.
+plain text instead and omit the link.
 
 Capabilities
 ------------
