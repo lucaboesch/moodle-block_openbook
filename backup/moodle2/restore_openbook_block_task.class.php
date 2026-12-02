@@ -74,20 +74,60 @@ class restore_openbook_block_task extends restore_block_task {
         // Get the blockid.
         $blockid = $this->get_blockid();
 
-        if ($configdata = $DB->get_field('block_instances', 'configdata', ['id' => $blockid])) {
-            $config = $this->decode_configdata($configdata);
-            if (!empty($config->openbook)) {
-                // The config stores the openbook activity instance id. Remap it to the
-                // restored instance using the mapping registered by mod_openbook's restore.
-                if ($mapping = restore_dbops::get_backup_ids_record($this->get_restoreid(), 'openbook', $config->openbook)) {
-                    $config->openbook = $mapping->newitemid;
-
-                    // Encode and save the config.
-                    $configdata = base64_encode(serialize($config));
-                    $DB->set_field('block_instances', 'configdata', $configdata, ['id' => $blockid]);
-                }
-            }
+        if (!$configdata = $DB->get_field('block_instances', 'configdata', ['id' => $blockid])) {
+            return;
         }
+
+        $config = $this->decode_configdata($configdata);
+        if (empty($config->openbook)) {
+            return;
+        }
+
+        // Preferred path: the referenced Openbook activity was part of this backup, so remap the stored
+        // instance id to the newly restored instance using the mapping registered by mod_openbook's restore.
+        if ($mapping = restore_dbops::get_backup_ids_record($this->get_restoreid(), 'openbook', $config->openbook)) {
+            $config->openbook = $mapping->newitemid;
+
+            // Encode and save the config.
+            $configdata = base64_encode(serialize($config));
+            $DB->set_field('block_instances', 'configdata', $configdata, ['id' => $blockid]);
+            return;
+        }
+
+        // Fallback path: there is no id mapping because the referenced Openbook activity was not part of
+        // this backup, for example during a course import. Try to reconnect the block by searching the
+        // target course for an Openbook activity with the same name as the one linked in the source course.
+        // This is only possible when the source activity name was stored in the block config at save time.
+        if (empty($config->openbookname)) {
+            // Old block config without a stored name: nothing to match against, leave the block as is.
+            return;
+        }
+
+        $matches = $DB->get_records(
+            'openbook',
+            ['course' => $this->get_courseid(), 'name' => $config->openbookname],
+            '',
+            'id'
+        );
+
+        if (count($matches) == 1) {
+            // Exactly one matching activity found: reconnect the block to it automatically.
+            $match = reset($matches);
+            $config->openbook = $match->id;
+            $this->log('block_openbook: reconnected the block to the Openbook resource folder activity "' .
+                $config->openbookname . '" found by name in the target course.', backup::LOG_INFO);
+        } else {
+            // None or more than one matching activity found: leave the block unlinked so it does not point
+            // to an unrelated activity, and warn about it in the restore log.
+            $config->openbook = 0;
+            $this->log('block_openbook: could not reconnect the block automatically because ' . count($matches) .
+                ' Openbook resource folder activities named "' . $config->openbookname .
+                '" were found in the target course. The block has been left unlinked.', backup::LOG_WARNING);
+        }
+
+        // Encode and save the updated config.
+        $configdata = base64_encode(serialize($config));
+        $DB->set_field('block_instances', 'configdata', $configdata, ['id' => $blockid]);
     }
 
     /**

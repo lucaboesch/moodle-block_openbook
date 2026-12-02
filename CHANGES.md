@@ -4,6 +4,11 @@ moodle-block_openbook
 Changes
 -------
 
+### v5.3-r5
+
+* 2026-12-02 - Feature: reconnect the block to an openbook activity of the same name in the target course when the referenced activity is not part of a restore/import.
+* 2026-12-02 - Fixed: Avoid forbidden MySQL if table name alias.
+
 ### v5.3-r4
 
 * 2026-10-23 - Fixed: Some reccomendation by MDL Shield

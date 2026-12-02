@@ -215,9 +215,22 @@ class block_openbook extends block_base {
      * @param bool $nolongerused
      */
     public function instance_config_save($data, $nolongerused = false) {
+        global $DB;
+
         $config = clone($data);
 
         $config->openbook = $data->openbook;
+
+        // Store the name of the referenced Openbook resource folder activity alongside its instance id.
+        // This lets the block be reconnected by name when the course is imported or restored into a
+        // course where the original activity instance id is not available in the backup, for example a
+        // course import where the Openbook activity was not part of the backup (see
+        // restore_openbook_block_task::after_restore()).
+        if (!empty($data->openbook)) {
+            $config->openbookname = $DB->get_field('openbook', 'name', ['id' => $data->openbook]);
+        } else {
+            unset($config->openbookname);
+        }
 
         parent::instance_config_save($config, $nolongerused);
     }
