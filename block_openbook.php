@@ -208,6 +208,18 @@ class block_openbook extends block_base {
 
             $this->content = new stdClass();
             $this->content->text = $renderer->render($renderable);
+
+            // Append the optional additional text underneath the files links.
+            if (!empty($this->config->additionaltext)) {
+                $this->content->text .= html_writer::div(
+                    format_text(
+                        $this->config->additionaltext,
+                        $this->config->additionaltextformat ?? FORMAT_HTML,
+                        ['context' => $this->context]
+                    ),
+                    'block_openbook-additionaltext mt-2'
+                );
+            }
         } else if (empty($this->config->openbook) || $openbookcm === null) {
             // The block is not connected to any Openbook resource folder. Warn users who can manage the block.
             if (has_capability('block/openbook:addinstance', $this->context->get_course_context())) {
@@ -241,6 +253,12 @@ class block_openbook extends block_base {
         // Function instance_config_commit() unsets openbook before committing, so it may be absent here;
         // default to 0.
         $config->openbook = $data->openbook ?? 0;
+
+        // Flatten the editor value (array of text/format) into separate config fields.
+        if (isset($data->additionaltext) && is_array($data->additionaltext)) {
+            $config->additionaltext = $data->additionaltext['text'];
+            $config->additionaltextformat = $data->additionaltext['format'];
+        }
 
         // Store the name of the referenced Openbook resource folder activity alongside its instance id.
         // This lets the block be reconnected by name when the course is imported or restored into a

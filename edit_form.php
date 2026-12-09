@@ -25,7 +25,10 @@
 class block_openbook_edit_form extends block_edit_form {
     #[\Override]
     protected function specific_definition($mform) {
-        global $DB;
+        global $CFG, $DB;
+
+        // Needed for the FILE_INTERNAL constant used to restrict the editor's return types.
+        require_once($CFG->dirroot . '/repository/lib.php');
 
         // Fields for editing Openbook resource folder files block title and contents.
         $mform->addElement('header', 'configheader', get_string('blocksettings', 'block'));
@@ -61,6 +64,42 @@ class block_openbook_edit_form extends block_edit_form {
         $mform->addHelpButton('config_introductionlink', 'introductionlink', 'block_openbook');
         $mform->setType('config_introductionlink', PARAM_INT);
         $mform->setDefault('config_introductionlink', 0);
+
+        // Additional free text displayed underneath the files links.
+        // Use an editor (TinyMCE) but without any file handling, so files and images cannot be added.
+        // Setting maxfiles to 0 disables uploaded (internal) files, and restricting return_types to
+        // FILE_INTERNAL only (i.e. removing FILE_EXTERNAL) disables external/URL files. Together this
+        // hides the Image and Media Manager buttons, which are shown whenever either kind is allowed.
+        $editoroptions = [
+            'maxfiles' => 0,
+            'maxbytes' => 0,
+            'return_types' => FILE_INTERNAL,
+            'context' => $this->block->context,
+        ];
+        $mform->addElement(
+            'editor',
+            'config_additionaltext',
+            get_string('additionaltext', 'block_openbook'),
+            null,
+            $editoroptions
+        );
+        $mform->setType('config_additionaltext', PARAM_RAW);
+        $mform->addHelpButton('config_additionaltext', 'additionaltext', 'block_openbook');
+    }
+
+    #[\Override]
+    public function set_data($defaults) {
+        // Prepare the editor value (text and format) from the stored block config.
+        if (!empty($this->block->config) && !empty($this->block->config->additionaltext)) {
+            $text = $this->block->config->additionaltext;
+            $format = $this->block->config->additionaltextformat ?? FORMAT_HTML;
+        } else {
+            $text = '';
+            $format = FORMAT_HTML;
+        }
+        $defaults->config_additionaltext = ['text' => $text, 'format' => $format];
+
+        parent::set_data($defaults);
     }
 
     /**
