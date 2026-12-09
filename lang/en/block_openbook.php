@@ -27,6 +27,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['accessgranted'] = 'Access is granted to the {$a} Openbook resource folder containing these files:';
+$string['additionaltext'] = 'Additional text';
+$string['additionaltext_help'] = 'This content is displayed underneath the files links. Note you can\'t add images or files to this text area.';
 $string['blocknotshown'] = 'This block is not shown to students during a quiz attempt:';
 $string['connectedopenbookhidden'] = 'This Openbook resource folder files block is connected to an Openbook resource folder that is hidden or otherwise restricted. Students won\'t be able to access any files.';
 $string['introductionlink'] = 'Link in introduction';
