@@ -99,7 +99,33 @@ class block_openbook_edit_form extends block_edit_form {
         }
         $defaults->config_additionaltext = ['text' => $text, 'format' => $format];
 
+        // Temporarily remove the raw text/format from the stored config. Otherwise parent::set_data()
+        // (via block_edit_form::prepare_defaults()) copies every config field into its config_ counterpart
+        // and would overwrite the editor's array value above with the raw string, emptying the editor.
+        // Core block_html does the same unset/restore dance for exactly this reason.
+        $savedtext = null;
+        $savedformat = null;
+        if (!empty($this->block->config)) {
+            $savedtext = $this->block->config->additionaltext ?? null;
+            $savedformat = $this->block->config->additionaltextformat ?? null;
+            unset($this->block->config->additionaltext);
+            unset($this->block->config->additionaltextformat);
+        }
+
         parent::set_data($defaults);
+
+        // Restore the config values we temporarily removed.
+        if ($savedtext !== null || $savedformat !== null) {
+            if (empty($this->block->config)) {
+                $this->block->config = new stdClass();
+            }
+            if ($savedtext !== null) {
+                $this->block->config->additionaltext = $savedtext;
+            }
+            if ($savedformat !== null) {
+                $this->block->config->additionaltextformat = $savedformat;
+            }
+        }
     }
 
     /**

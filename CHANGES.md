@@ -4,6 +4,10 @@ moodle-block_openbook
 Changes
 -------
 
+### v5.3-r8
+
+* 2026-12-17 - Fixed: Avoid the additional text editor being emptied when the block configuration form reloaded.
+
 ### v5.3-r7
 
 * 2026-12-17 - Feature: Add possibility to adding text following the files links.

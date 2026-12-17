@@ -49,7 +49,7 @@ Feature: Tests for additional text field in Openbook resource folder
     But I should not see "Nutze dies um zu übersetzen:" in the "Openbook resource folder files" "block"
     And ".block_openbook-additionaltext" "css_element" should exist in the "Openbook resource folder files" "block"
     And I log out
-    When I am on the "Quiz 1" "quiz activity" page logged in as student1
+    And I am on the "Quiz 1" "quiz activity" page logged in as student1
     And I press "Attempt quiz"
     Then "Openbook resource folder files" "block" should exist
     And I should see "Use this to translate:" in the "Openbook resource folder files" "block"
@@ -65,10 +65,31 @@ Feature: Tests for additional text field in Openbook resource folder
     Then "Openbook resource folder files" "block" should exist
     And ".block_openbook-additionaltext" "css_element" should not exist in the "Openbook resource folder files" "block"
     And I log out
-    When I am on the "Quiz 1" "quiz activity" page logged in as student1
+    And I am on the "Quiz 1" "quiz activity" page logged in as student1
     And I press "Attempt quiz"
-    Then "Openbook resource folder files" "block" should exist
+    And "Openbook resource folder files" "block" should exist
     And ".block_openbook-additionaltext" "css_element" should not exist in the "Openbook resource folder files" "block"
+
+  @javascript
+  Scenario: The additional text is preserved when the block configuration form is reopened and saved again
+    Given I am on the "Quiz 1" "mod_quiz > View" page logged in as teacher1
+    And I turn editing mode on
+    When I configure the "Openbook resource folder files" block
+    And I set the field "Take files from this Openbook resource folder" to "Openbook resource folder 1"
+    And I set the field "Additional text" to "Keep me after reopening"
+    And I press "Save changes"
+    Then I should see "Keep me after reopening" in the "Openbook resource folder files" "block"
+    # Reopen the configuration form (this triggers set_data()) and save it again without changing the text.
+    # Previously set_data() emptied the editor, so saving here wiped the stored text.
+    And I configure the "Openbook resource folder files" block
+    And I press "Save changes"
+    And "Openbook resource folder files" "block" should exist
+    And I should see "Keep me after reopening" in the "Openbook resource folder files" "block"
+    And ".block_openbook-additionaltext" "css_element" should exist in the "Openbook resource folder files" "block"
+    And I log out
+    And I am on the "Quiz 1" "quiz activity" page logged in as student1
+    And I press "Attempt quiz"
+    And I should see "Keep me after reopening" in the "Openbook resource folder files" "block"
 
   @javascript
   Scenario: The additional text editor does not allow adding files or images
