@@ -23,6 +23,8 @@ an Opensource resource folder (teacher files, own files or shared files) during 
 without requiring them to navigate to the Openbook resource folder beforehand. This reduces
 unnecessary clicks and reduces complexity. Additionally, the block includes an (optional)
 direct link to the Openbook resource folder for those who prefer accessing the full folder.
+If lecturers feel the need, a block with free text, e.g. for links to pages, or instructions,
+can be added.
 
 Installation
 ------------
@@ -43,6 +45,11 @@ For more details, refer to "Block placement" section below.
 By default, the block links the name of the selected Openbook resource folder to the activity.
 Set "Link in introduction" in the block configuration to "Show no link" to show the name as
 plain text instead and omit the link.
+
+If needed, in a text field, additional text such as links or instructions can be added. Note that
+in a safe environment scenario the pointed to URLs have to be included to the filtering 
+welcomelist, otherwise accessing may be blocked. The additional text field can not hold files
+itself.
 
 Capabilities
 ------------
